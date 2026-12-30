@@ -1,0 +1,21 @@
+{
+  "name": "kiosk-samsat-sultra",
+  "version": "1.5.0",
+  "private": true,
+  "description": "Aplikasi Anjungan Mandiri (KIOSK) SAMSAT Provinsi Sulawesi Tenggara — Android KIOSK (React Native), Backend Middleware, & Dashboard Monitoring Admin",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:shared": "npm --workspace=@samsat-sultra/shared run build",
+    "dev:backend": "npm --workspace=@samsat-sultra/backend run dev",
+    "build:backend": "npm --workspace=@samsat-sultra/backend run build",
+    "dev:admin": "npm --workspace=@samsat-sultra/admin-web run dev",
+    "build:admin": "npm --workspace=@samsat-sultra/admin-web run build",
+    "dev:kiosk": "npm --workspace=@samsat-sultra/kiosk run start",
+    "dev:kiosk:web": "npm --workspace=@samsat-sultra/kiosk run web",
+    "dev:kiosk:android": "npm --workspace=@samsat-sultra/kiosk run android",
+    "typecheck": "npm --workspace=@samsat-sultra/shared run typecheck && npm --workspace=@samsat-sultra/backend run typecheck && npm --workspace=@samsat-sultra/admin-web run typecheck && npm --workspace=@samsat-sultra/kiosk run typecheck"
+  }
+}
