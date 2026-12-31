@@ -106,30 +106,16 @@ const styles = StyleSheet.create({
   header: {
     backgroundColor: COLORS.primary,
     paddingHorizontal: 18,
-    paddingTop: 16,
-    paddingBottom: 16,
+    paddingTop: 15,
+    paddingBottom: 15,
   },
   headerSeamless: {
-    paddingBottom: 12,
+    paddingBottom: 10,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 11,
-  },
-  emblem: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: COLORS.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emblemInner: {
-    width: 13,
-    height: 13,
-    borderRadius: 7,
-    backgroundColor: COLORS.primary,
   },
   title: {
     color: COLORS.white,

@@ -86,6 +86,7 @@ kioskRouter.get('/content', (_req, res) => {
       subtitle: String(r.subtitle),
       highlightBadge: String(r.highlight_badge),
       accentColor: String(r.accent_color),
+      imageUrl: r.image_url ? String(r.image_url) : undefined,
       isActive: Boolean(r.is_active),
       displayOrder: Number(r.display_order),
     })),

@@ -6,9 +6,6 @@ import { FadeInItem, LiveDot, ScalePressable } from '../components/Motion';
 import {
   CarTaxIcon,
   DocumentIcon,
-  FaceScanIcon,
-  IdCardIcon,
-  MapPinIcon,
   StarChatIcon,
 } from '../components/Icons';
 import { useSession } from '../context/SessionContext';
@@ -16,66 +13,27 @@ import { useHardware } from '../hardware/HardwareContext';
 
 export function HomeScreen() {
   const { navigate } = useSession();
-  const { isEktpAvailable, isFrAvailable, printerStatus } = useHardware();
+  const { printerStatus } = useHardware();
 
   const printerReady = printerStatus === 'normal' || printerStatus === 'near_end';
 
-  const row1 = [
+  const secondaryMenus = [
     {
-      key: 'bayar',
-      label: 'Bayar Pajak',
-      bg: COLORS.primaryLight,
-      border: '#C6F0CB',
-      icon: <CarTaxIcon color={COLORS.primary} size={31} />,
-      disabled: false,
-      onPress: () => navigate('biometric_select'),
-    },
-    {
-      key: 'ektp',
-      label: 'e-KTP + FP',
-      bg: COLORS.goPayBg,
-      border: '#C4ECF7',
-      icon: <IdCardIcon color={COLORS.goPayBlue} size={31} />,
-      disabled: !isEktpAvailable,
-      onPress: () => navigate('ektp_verify'),
-    },
-    {
-      key: 'wajah',
-      label: 'Scan Wajah',
-      bg: COLORS.goPurpleBg,
-      border: '#E9CEF0',
-      icon: <FaceScanIcon color={COLORS.goPurple} size={31} />,
-      disabled: !isFrAvailable,
-      onPress: () => navigate('face_verify'),
-    },
-  ];
-
-  const row2 = [
-    {
-      key: 'syarat',
-      label: 'Syarat Berkas',
+      key: 'info',
+      label: 'Info & Lokasi',
+      desc: 'Syarat berkas & Samsat Keliling',
       bg: COLORS.goOrangeBg,
       border: '#FCDDC4',
-      icon: <DocumentIcon color={COLORS.goOrange} size={30} />,
-      disabled: false,
-      onPress: () => navigate('info_service'),
-    },
-    {
-      key: 'lokasi',
-      label: 'Lokasi Samsat',
-      bg: '#E6F9EE',
-      border: '#BEEFD4',
-      icon: <MapPinIcon color="#009E52" size={30} />,
-      disabled: false,
+      icon: <DocumentIcon color={COLORS.goOrange} size={26} />,
       onPress: () => navigate('info_service'),
     },
     {
       key: 'ikm',
       label: 'Aduan & IKM',
+      desc: 'Survei layanan & pengaduan',
       bg: COLORS.goFoodBg,
       border: '#FBCFD5',
-      icon: <StarChatIcon color={COLORS.goFoodRed} size={30} />,
-      disabled: false,
+      icon: <StarChatIcon color={COLORS.goFoodRed} size={26} />,
       onPress: () => navigate('complaint_survey'),
     },
   ];
@@ -85,90 +43,111 @@ export function HomeScreen() {
       <HeaderBar compactHome />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollWrap}>
-        {/* Lengkungan hijau menyatu langsung di dalam ScrollView agar kartu mengambang tidak terpotong */}
+        {/* Lengkungan hijau menyatu langsung di dalam ScrollView */}
         <View style={styles.greenArc} />
 
         <View style={styles.content}>
-          {/* Floating GoPay-Style Status & Quick CTA Bar */}
-          <FadeInItem delay={20} style={styles.floatingBar}>
-            <View style={styles.floatingLeft}>
-              <View style={styles.floatingTopRow}>
-                <View style={styles.kioskBadge}>
-                  <Text style={styles.kioskBadgeText}>KIOSK</Text>
-                </View>
-                <Text style={styles.floatingTitle}>Siap Melayani</Text>
-              </View>
-              <View style={styles.floatingMetaRow}>
-                <LiveDot color={printerReady ? COLORS.primary : COLORS.danger} active={printerReady} />
-                <Text style={styles.floatingSub} numberOfLines={1}>
-                  {printerReady ? 'Printer 80mm Siap' : 'Printer Gangguan'} · QRIS & VA
-                </Text>
-              </View>
+          {/* Floating Compact Readiness Strip (3 indikator rapi, tidak dobel dengan Online header) */}
+          <FadeInItem delay={20} style={styles.readinessBar}>
+            <View style={styles.readinessItem}>
+              <LiveDot color={printerReady ? COLORS.primary : COLORS.danger} active={printerReady} />
+              <Text style={styles.readinessText} numberOfLines={1}>
+                {printerReady ? 'Printer 80mm' : 'Cek Printer'}
+              </Text>
             </View>
+            <View style={styles.readinessSep} />
+            <View style={styles.readinessItem}>
+              <View style={[styles.miniDot, { backgroundColor: COLORS.goPayBlue }]} />
+              <Text style={styles.readinessText} numberOfLines={1}>QRIS &amp; VA</Text>
+            </View>
+            <View style={styles.readinessSep} />
+            <View style={styles.readinessItem}>
+              <View style={[styles.miniDot, { backgroundColor: COLORS.primary }]} />
+              <Text style={styles.readinessText} numberOfLines={1}>e-TBPKP</Text>
+            </View>
+          </FadeInItem>
+
+          {/* Menu Utama #1: Hero Card Bayar Pajak Tahunan */}
+          <FadeInItem delay={70}>
             <ScalePressable
-              style={styles.floatingCta}
+              style={styles.heroCard}
               onPress={() => navigate('biometric_select')}
             >
-              <Text style={styles.floatingCtaText}>Bayar →</Text>
+              <View style={styles.heroTopRow}>
+                <View style={styles.heroPill}>
+                  <Text style={styles.heroPillText}>LAYANAN UTAMA · TANPA INPUT PLAT</Text>
+                </View>
+                <View style={styles.heroIconWrap}>
+                  <CarTaxIcon color={COLORS.white} size={26} />
+                </View>
+              </View>
+
+              <View style={styles.heroTextGroup}>
+                <Text style={styles.heroTitle}>Bayar Pajak Kendaraan Tahunan</Text>
+                <Text style={styles.heroDesc}>
+                  Tempel e-KTP + sidik jari atau scan wajah — seluruh kendaraan terdaftar langsung tampil otomatis.
+                </Text>
+              </View>
+
+              {/* Mini 3-step visual flow */}
+              <View style={styles.stepStrip}>
+                <View style={styles.stepChip}>
+                  <Text style={styles.stepNum}>1</Text>
+                  <Text style={styles.stepLabel}>Verifikasi</Text>
+                </View>
+                <Text style={styles.stepArrow}>›</Text>
+                <View style={styles.stepChip}>
+                  <Text style={styles.stepNum}>2</Text>
+                  <Text style={styles.stepLabel}>Pilih Unit</Text>
+                </View>
+                <Text style={styles.stepArrow}>›</Text>
+                <View style={styles.stepChip}>
+                  <Text style={styles.stepNum}>3</Text>
+                  <Text style={styles.stepLabel}>Bayar &amp; Lunas</Text>
+                </View>
+              </View>
+
+              <View style={styles.heroCta}>
+                <Text style={styles.heroCtaText}>Mulai Bayar Pajak</Text>
+                <Text style={styles.heroCtaArrow}>→</Text>
+              </View>
             </ScalePressable>
           </FadeInItem>
 
-          {/* 2x3 Gojek Squircle Grid (rata sempurna!) */}
-          <FadeInItem delay={80} style={styles.gridCard}>
-            <Text style={styles.sectionTitle}>Layanan Cepat</Text>
-            <View style={styles.gridRows}>
-              {[row1, row2].map((row, rIdx) => (
-                <View key={rIdx} style={styles.gridRow}>
-                  {row.map((item) => (
-                    <View key={item.key} style={styles.gridCell}>
-                      <ScalePressable
-                        disabled={item.disabled}
-                        style={[styles.gridBtn, item.disabled && { opacity: 0.4 }]}
-                        onPress={item.onPress}
-                      >
-                        <View style={[styles.squircle, { backgroundColor: item.bg, borderColor: item.border }]}>
-                          {item.icon}
-                        </View>
-                        <Text style={styles.gridLabel} numberOfLines={1}>
-                          {item.label}
-                        </Text>
-                        {item.disabled && <Text style={styles.offMini}>Gangguan</Text>}
-                      </ScalePressable>
+          {/* Menu Layanan Lainnya (#2 Info & Lokasi, #3 Aduan & IKM) */}
+          <FadeInItem delay={130} style={styles.sectionWrap}>
+            <Text style={styles.sectionTitle}>Layanan Lainnya</Text>
+            <View style={styles.menuRow}>
+              {secondaryMenus.map((item) => (
+                <ScalePressable
+                  key={item.key}
+                  style={styles.menuTile}
+                  onPress={item.onPress}
+                >
+                  <View style={styles.menuTileTop}>
+                    <View style={[styles.squircle, { backgroundColor: item.bg, borderColor: item.border }]}>
+                      {item.icon}
                     </View>
-                  ))}
-                </View>
+                    <Text style={styles.tileChevron}>›</Text>
+                  </View>
+                  <View style={styles.menuTileText}>
+                    <Text style={styles.menuLabel} numberOfLines={1}>{item.label}</Text>
+                    <Text style={styles.menuDesc} numberOfLines={2}>{item.desc}</Text>
+                  </View>
+                </ScalePressable>
               ))}
             </View>
           </FadeInItem>
 
-          {/* Highlight Card */}
-          <FadeInItem delay={140}>
-            <ScalePressable
-              style={styles.bannerCard}
-              onPress={() => navigate('biometric_select')}
-            >
-              <View style={styles.bannerPill}>
-                <Text style={styles.bannerPillText}>TANPA INPUT PLAT NOMOR</Text>
-              </View>
-              <Text style={styles.bannerTitle}>Bayar pajak tahunan gak pakai antre!</Text>
-              <Text style={styles.bannerDesc}>
-                Tempel e-KTP + sidik jari atau scan wajah, seluruh kendaraanmu langsung muncul otomatis.
-              </Text>
-              <View style={styles.bannerCta}>
-                <Text style={styles.bannerCtaText}>Mulai sekarang →</Text>
-              </View>
-            </ScalePressable>
-          </FadeInItem>
-
-          {/* Compact Privacy & e-TBPKP Strip */}
-          <FadeInItem delay={200} style={styles.infoCard}>
-            <View style={styles.infoIcon}>
-              <Text style={styles.infoIconText}>e</Text>
+          {/* Compact Privacy & e-TBPKP Footer Card */}
+          <FadeInItem delay={190} style={styles.privacyCard}>
+            <View style={styles.privacyBadge}>
+              <Text style={styles.privacyBadgeText}>UU PDP</Text>
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={styles.infoTitle}>e-TBPKP resmi langsung ke WA & Email</Text>
-              <Text style={styles.infoDesc}>
-                Privasi aman (UU PDP): data sesi dihapus otomatis setelah selesai atau 60 detik idle.
+              <Text style={styles.privacyTitle}>e-TBPKP Otomatis &amp; Privasi Terjaga</Text>
+              <Text style={styles.privacyDesc}>
+                Bukti resmi dikirim ke Email/WA. Seluruh data sesi terhapus otomatis setelah selesai atau 60 detik idle.
               </Text>
             </View>
           </FadeInItem>
@@ -180,115 +159,238 @@ export function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
-  scrollWrap: { paddingBottom: 28 },
+  scrollWrap: { paddingBottom: 24 },
   greenArc: {
-    height: 44,
+    height: 36,
     backgroundColor: COLORS.primary,
     borderBottomLeftRadius: 28,
     borderBottomRightRadius: 28,
   },
   content: {
     paddingHorizontal: 18,
-    marginTop: -32,
-    gap: 14,
+    marginTop: -24,
+    gap: 16,
   },
-  floatingBar: {
+  readinessBar: {
     backgroundColor: COLORS.white,
     borderRadius: RADIUS.lg,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 10,
     ...SHADOW.floating,
   },
-  floatingLeft: { flex: 1, gap: 4 },
-  floatingTopRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  kioskBadge: {
-    backgroundColor: COLORS.goPayBg,
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: 6,
+  readinessItem: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
-  kioskBadgeText: { color: COLORS.goPayBlue, fontSize: 10, fontWeight: '900', letterSpacing: 0.4 },
-  floatingTitle: { fontSize: 15.5, fontWeight: '800', color: COLORS.navy },
-  floatingMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  floatingSub: { fontSize: 12, color: COLORS.slate500, fontWeight: '600', flex: 1 },
-  floatingCta: {
+  miniDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  readinessText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.navy,
+  },
+  readinessSep: {
+    width: 1,
+    height: 18,
+    backgroundColor: COLORS.slate200,
+  },
+  heroCard: {
     backgroundColor: COLORS.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
+    borderRadius: RADIUS.xl,
+    padding: 20,
+    gap: 14,
+    ...SHADOW.floating,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  heroPill: {
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     borderRadius: RADIUS.pill,
   },
-  floatingCtaText: { color: COLORS.white, fontSize: 13.5, fontWeight: '800' },
-  gridCard: {
+  heroPillText: {
+    color: COLORS.white,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  heroIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 15,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  heroTextGroup: {
+    gap: 6,
+  },
+  heroTitle: {
+    color: COLORS.white,
+    fontSize: 22,
+    fontWeight: '900',
+    lineHeight: 28,
+    letterSpacing: -0.3,
+  },
+  heroDesc: {
+    color: 'rgba(255,255,255,0.92)',
+    fontSize: 13.5,
+    lineHeight: 19.5,
+  },
+  stepStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(0,0,0,0.14)',
+    borderRadius: RADIUS.md,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+  },
+  stepChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  stepNum: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: COLORS.white,
+    color: COLORS.primaryDark,
+    fontSize: 10.5,
+    fontWeight: '900',
+    textAlign: 'center',
+    lineHeight: 18,
+    overflow: 'hidden',
+  },
+  stepLabel: {
+    color: COLORS.white,
+    fontSize: 11.5,
+    fontWeight: '700',
+  },
+  stepArrow: {
+    color: 'rgba(255,255,255,0.6)',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  heroCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: COLORS.white,
+    paddingVertical: 14,
+    borderRadius: RADIUS.pill,
+  },
+  heroCtaText: {
+    color: COLORS.primaryDark,
+    fontSize: 15,
+    fontWeight: '900',
+  },
+  heroCtaArrow: {
+    color: COLORS.primaryDark,
+    fontSize: 16,
+    fontWeight: '900',
+  },
+  sectionWrap: {
+    gap: 10,
+  },
+  sectionTitle: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: COLORS.navy,
+    paddingHorizontal: 2,
+  },
+  menuRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  menuTile: {
+    flex: 1,
     backgroundColor: COLORS.white,
     borderRadius: RADIUS.xl,
-    paddingVertical: 18,
-    paddingHorizontal: 14,
-    gap: 14,
+    padding: 16,
+    gap: 12,
     ...SHADOW.card,
   },
-  sectionTitle: { fontSize: 15.5, fontWeight: '800', color: COLORS.navy, paddingHorizontal: 4 },
-  gridRows: { gap: 16 },
-  gridRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  gridCell: { flex: 1, alignItems: 'center' },
-  gridBtn: { alignItems: 'center', gap: 7, width: '100%' },
+  menuTileTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   squircle: {
-    width: 60,
-    height: 60,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 16,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  gridLabel: { fontSize: 12, fontWeight: '700', color: COLORS.navy, textAlign: 'center' },
-  offMini: { fontSize: 10, fontWeight: '700', color: COLORS.danger, marginTop: -4 },
-  bannerCard: {
-    backgroundColor: COLORS.primary,
-    borderRadius: RADIUS.xl,
-    padding: 20,
-    gap: 8,
-    ...SHADOW.card,
+  tileChevron: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: COLORS.slate300,
+    lineHeight: 24,
   },
-  bannerPill: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: RADIUS.pill,
+  menuTileText: {
+    gap: 3,
   },
-  bannerPillText: { color: COLORS.white, fontSize: 10, fontWeight: '800', letterSpacing: 0.6 },
-  bannerTitle: { color: COLORS.white, fontSize: 19, fontWeight: '900', lineHeight: 25 },
-  bannerDesc: { color: 'rgba(255,255,255,0.9)', fontSize: 13, lineHeight: 19 },
-  bannerCta: {
-    alignSelf: 'flex-start',
-    marginTop: 4,
-    backgroundColor: COLORS.white,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
-    borderRadius: RADIUS.pill,
+  menuLabel: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: COLORS.navy,
   },
-  bannerCtaText: { color: COLORS.primaryDark, fontSize: 13, fontWeight: '800' },
-  infoCard: {
+  menuDesc: {
+    fontSize: 12,
+    color: COLORS.slate500,
+    lineHeight: 16.5,
+  },
+  privacyCard: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
     backgroundColor: COLORS.white,
     borderRadius: RADIUS.lg,
-    padding: 15,
-    ...SHADOW.card,
+    padding: 14,
+    borderWidth: 1,
+    borderColor: COLORS.slate200,
   },
-  infoIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: COLORS.goPayBg,
+  privacyBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: COLORS.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  infoIconText: { fontSize: 18, fontWeight: '900', color: COLORS.goPayBlue },
-  infoTitle: { fontSize: 13.5, fontWeight: '800', color: COLORS.navy },
-  infoDesc: { fontSize: 12, color: COLORS.slate500, marginTop: 2, lineHeight: 17 },
+  privacyBadgeText: {
+    fontSize: 10.5,
+    fontWeight: '900',
+    color: COLORS.primaryDark,
+    letterSpacing: 0.4,
+  },
+  privacyTitle: {
+    fontSize: 13,
+    fontWeight: '800',
+    color: COLORS.navy,
+  },
+  privacyDesc: {
+    fontSize: 11.5,
+    color: COLORS.slate500,
+    marginTop: 2,
+    lineHeight: 16.5,
+  },
 });

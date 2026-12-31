@@ -39,6 +39,18 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export interface SmtpPublicConfig {
+  enabled: boolean;
+  host: string;
+  port: number;
+  secure: boolean;
+  user: string;
+  hasPassword: boolean;
+  fromName: string;
+  fromEmail: string;
+  source: 'database' | 'env' | 'unconfigured';
+}
+
 export interface MonitoringOverviewResponse {
   units: KioskUnitStatus[];
   alerts: Array<{
@@ -153,6 +165,27 @@ export const adminApi = {
       body: JSON.stringify(body),
     }),
 
+  uploadBannerImage: (file: File) =>
+    new Promise<{ imageUrl: string; sizeBytes: number }>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+      reader.onload = async () => {
+        try {
+          const res = await request<{ imageUrl: string; sizeBytes: number }>(
+            '/api/admin/content/banners/upload',
+            {
+              method: 'POST',
+              body: JSON.stringify({ dataUrl: String(reader.result || '') }),
+            }
+          );
+          resolve(res);
+        } catch (err) {
+          reject(err);
+        }
+      };
+      reader.readAsDataURL(file);
+    }),
+
   createBanner: (body: Omit<ScreensaverBanner, 'id' | 'isActive'>) =>
     request('/api/admin/content/banners', {
       method: 'POST',
@@ -165,10 +198,38 @@ export const adminApi = {
       body: JSON.stringify(body),
     }),
 
+  deleteBanner: (id: string) =>
+    request(`/api/admin/content/banners/${id}`, {
+      method: 'DELETE',
+    }),
+
   updateReceiptConfig: (cfg: ReceiptFieldConfig) =>
     request('/api/admin/content/receipt-config', {
       method: 'PUT',
       body: JSON.stringify(cfg),
+    }),
+
+  getSmtpConfig: () => request<{ smtp: SmtpPublicConfig }>('/api/admin/settings/smtp'),
+
+  updateSmtpConfig: (body: {
+    enabled: boolean;
+    host: string;
+    port: number;
+    secure: boolean;
+    user: string;
+    pass?: string;
+    fromName: string;
+    fromEmail: string;
+  }) =>
+    request<{ ok: boolean; smtp: SmtpPublicConfig }>('/api/admin/settings/smtp', {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
+  sendTestSmtpEmail: (toEmail: string) =>
+    request<{ ok: boolean; message: string; messageId: string }>('/api/admin/settings/smtp/test', {
+      method: 'POST',
+      body: JSON.stringify({ toEmail }),
     }),
 
   getFeedbacks: () =>

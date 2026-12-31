@@ -1,4 +1,6 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import PDFDocument from 'pdfkit';
@@ -14,6 +16,8 @@ import {
 import { config } from '../config';
 import { getDb } from '../db/database';
 import { AuthAdminPayload, requireAdminAuth } from '../middleware/auth';
+import { emailSmtpAdapter } from '../adapters/notification.adapter';
+import { getPublicSmtpConfig, saveSmtpConfig } from '../services/smtpConfig.service';
 import {
   dispatchEtbpkpNotifications,
   mapKioskRow,
@@ -363,6 +367,7 @@ adminRouter.get('/content', (_req, res) => {
     subtitle: String(r.subtitle),
     highlightBadge: String(r.highlight_badge),
     accentColor: String(r.accent_color),
+    imageUrl: r.image_url ? String(r.image_url) : undefined,
     isActive: Boolean(r.is_active),
     displayOrder: Number(r.display_order),
   }));
@@ -447,32 +452,92 @@ adminRouter.put(
   }
 );
 
+// Upload gambar poster screensaver (PNG/JPG/WebP, disimpan lokal di public/banners/)
+adminRouter.post(
+  '/content/banners/upload',
+  requireAdminAuth(['admin_pusat', 'operator_uptd']),
+  (req, res) => {
+    const { dataUrl } = req.body as { dataUrl?: string };
+    if (!dataUrl || typeof dataUrl !== 'string') {
+      res.status(400).json({ error: 'Data gambar tidak ditemukan.' });
+      return;
+    }
+
+    const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+    if (!match) {
+      res.status(400).json({ error: 'Format gambar harus PNG, JPG, atau WebP.' });
+      return;
+    }
+
+    const ext = match[1].toLowerCase() === 'jpeg' ? 'jpg' : match[1].toLowerCase();
+    const buf = Buffer.from(match[2], 'base64');
+    if (buf.length > 8 * 1024 * 1024) {
+      res.status(413).json({ error: 'Ukuran gambar maksimal 8 MB.' });
+      return;
+    }
+
+    const dir = path.join(process.cwd(), 'public', 'banners');
+    fs.mkdirSync(dir, { recursive: true });
+    const fileName = `banner-${Date.now()}-${crypto.randomBytes(3).toString('hex')}.${ext}`;
+    fs.writeFileSync(path.join(dir, fileName), buf);
+
+    res.status(201).json({ imageUrl: `/assets/banners/${fileName}`, sizeBytes: buf.length });
+  }
+);
+
 adminRouter.post(
   '/content/banners',
-  requireAdminAuth(['admin_pusat']),
+  requireAdminAuth(['admin_pusat', 'operator_uptd']),
   (req, res) => {
     const db = getDb();
     const id = `bnr-${crypto.randomBytes(4).toString('hex')}`;
-    const { title, subtitle, highlightBadge, accentColor, displayOrder } = req.body;
+    const { title, subtitle, highlightBadge, accentColor, imageUrl, displayOrder } = req.body;
     db.prepare(
-      `INSERT INTO screensaver_banners (id, title, subtitle, highlight_badge, accent_color, is_active, display_order)
-       VALUES (?, ?, ?, ?, ?, 1, ?)`
-    ).run(id, title, subtitle, highlightBadge || 'INFO SAMSAT', accentColor || '#0F766E', displayOrder || 99);
+      `INSERT INTO screensaver_banners (id, title, subtitle, highlight_badge, accent_color, image_url, is_active, display_order)
+       VALUES (?, ?, ?, ?, ?, ?, 1, ?)`
+    ).run(
+      id,
+      title || 'Poster Layanan SAMSAT Sultra',
+      subtitle || '',
+      highlightBadge || 'INFO SAMSAT',
+      accentColor || '#00AA13',
+      imageUrl || null,
+      displayOrder || 99
+    );
     res.status(201).json({ id });
   }
 );
 
 adminRouter.put(
   '/content/banners/:id',
-  requireAdminAuth(['admin_pusat']),
+  requireAdminAuth(['admin_pusat', 'operator_uptd']),
   (req, res) => {
     const db = getDb();
-    const { title, subtitle, highlightBadge, accentColor, isActive, displayOrder } = req.body;
+    const { title, subtitle, highlightBadge, accentColor, imageUrl, isActive, displayOrder } = req.body;
     db.prepare(
       `UPDATE screensaver_banners
-       SET title = ?, subtitle = ?, highlight_badge = ?, accent_color = ?, is_active = ?, display_order = ?
+       SET title = ?, subtitle = ?, highlight_badge = ?, accent_color = ?, image_url = ?, is_active = ?, display_order = ?
        WHERE id = ?`
-    ).run(title, subtitle, highlightBadge, accentColor, isActive ? 1 : 0, displayOrder || 1, String(req.params.id));
+    ).run(
+      title || '',
+      subtitle || '',
+      highlightBadge || 'INFO SAMSAT',
+      accentColor || '#00AA13',
+      imageUrl || null,
+      isActive ? 1 : 0,
+      displayOrder || 1,
+      String(req.params.id)
+    );
+    res.json({ ok: true });
+  }
+);
+
+adminRouter.delete(
+  '/content/banners/:id',
+  requireAdminAuth(['admin_pusat', 'operator_uptd']),
+  (req, res) => {
+    const db = getDb();
+    db.prepare('DELETE FROM screensaver_banners WHERE id = ?').run(String(req.params.id));
     res.json({ ok: true });
   }
 );
@@ -491,6 +556,55 @@ adminRouter.put(
     res.json({ ok: true, receiptConfig: cfg });
   }
 );
+
+// Pengaturan SMTP Pengiriman Email e-TBPKP Nyata (hanya admin_pusat)
+adminRouter.get('/settings/smtp', requireAdminAuth(['admin_pusat']), (_req, res) => {
+  res.json({ smtp: getPublicSmtpConfig() });
+});
+
+adminRouter.put('/settings/smtp', requireAdminAuth(['admin_pusat']), (req, res) => {
+  const { enabled, host, port, secure, user, pass, fromName, fromEmail } = req.body as {
+    enabled?: boolean;
+    host?: string;
+    port?: number;
+    secure?: boolean;
+    user?: string;
+    pass?: string;
+    fromName?: string;
+    fromEmail?: string;
+  };
+  const updated = saveSmtpConfig({
+    enabled,
+    host,
+    port,
+    secure,
+    user,
+    pass,
+    fromName,
+    fromEmail,
+  });
+  res.json({ ok: true, smtp: updated });
+});
+
+adminRouter.post('/settings/smtp/test', requireAdminAuth(['admin_pusat']), async (req, res) => {
+  const { toEmail } = req.body as { toEmail?: string };
+  if (!toEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(toEmail.trim())) {
+    res.status(400).json({ error: 'Masukkan alamat email tujuan uji coba yang valid.' });
+    return;
+  }
+  try {
+    const result = await emailSmtpAdapter.sendTestEmail(toEmail.trim(), config.publicBaseUrl);
+    res.json({
+      ok: true,
+      message: `Email uji coba lengkap dengan lampiran PDF e-TBPKP berhasil dikirim ke ${toEmail.trim()}.`,
+      messageId: result.messageId,
+    });
+  } catch (err) {
+    res.status(502).json({
+      error: `Gagal mengirim email SMTP: ${err instanceof Error ? err.message : String(err)}`,
+    });
+  }
+});
 
 // Survei IKM & Pengaduan
 adminRouter.get('/feedbacks', (_req, res) => {

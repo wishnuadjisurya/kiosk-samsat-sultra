@@ -232,6 +232,7 @@ export interface ScreensaverBanner {
   subtitle: string;
   highlightBadge: string;
   accentColor: string;
+  imageUrl?: string;
   isActive: boolean;
   displayOrder: number;
 }

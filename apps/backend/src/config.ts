@@ -3,6 +3,8 @@ import path from 'path';
 
 dotenv.config();
 
+const smtpPort = Number(process.env.SMTP_PORT || 587);
+
 export const config = {
   port: Number(process.env.PORT || 4000),
   nodeEnv: process.env.NODE_ENV || 'development',
@@ -15,4 +17,16 @@ export const config = {
   bapendaApiUrl: process.env.BAPENDA_API_URL || '',
   bankSultraApiUrl: process.env.BANK_SULTRA_API_URL || '',
   frEngineApiUrl: process.env.FR_ENGINE_API_URL || '',
+  smtp: {
+    enabled:
+      process.env.SMTP_ENABLED === 'true' ||
+      Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS),
+    host: process.env.SMTP_HOST || '',
+    port: smtpPort,
+    secure: process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : smtpPort === 465,
+    user: process.env.SMTP_USER || '',
+    pass: process.env.SMTP_PASS || '',
+    fromName: process.env.SMTP_FROM_NAME || 'SAMSAT Digital Provinsi Sulawesi Tenggara',
+    fromEmail: process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER || 'noreply@bapenda.sultraprov.go.id',
+  },
 };

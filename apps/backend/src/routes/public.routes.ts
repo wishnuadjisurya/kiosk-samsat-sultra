@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { formatDateTimeWita, formatRupiah } from '@samsat-sultra/shared';
 import { config } from '../config';
 import { getDb } from '../db/database';
+import { generateEtbpkpPdfBuffer } from '../services/etbpkpPdf.service';
 import { mapTransactionRow } from '../services/transaction.service';
 
 export const publicRouter = Router();
@@ -86,9 +87,41 @@ publicRouter.get('/etbpkp/:txId', (req, res) => {
       </table>
     </div>
     <div class="footer">
+      <div style="margin-bottom:10px;text-align:center;">
+        <a href="/api/public/etbpkp/${tx.id}/pdf" style="display:inline-block;background:#00AA13;color:#fff;text-decoration:none;font-weight:700;padding:10px 20px;border-radius:999px;font-size:13px;">
+          Unduh Dokumen PDF e-TBPKP
+        </a>
+      </div>
       Dokumen elektronik ini diterbitkan secara otomatis oleh Sistem Anjungan Mandiri (KIOSK) SAMSAT Provinsi Sulawesi Tenggara dan sah tanpa tanda tangan basah.
     </div>
   </div>
 </body>
 </html>`);
+});
+
+// Unduh langsung file PDF e-TBPKP resmi
+publicRouter.get('/etbpkp/:txId/pdf', async (req, res) => {
+  const db = getDb();
+  const row = db
+    .prepare('SELECT * FROM transactions WHERE id = ? OR vehicle_id = ?')
+    .get(req.params.txId, req.params.txId) as Record<string, unknown> | undefined;
+
+  if (!row) {
+    res.status(404).json({ error: 'Dokumen e-TBPKP tidak ditemukan.' });
+    return;
+  }
+
+  const tx = mapTransactionRow(row);
+  if (tx.status !== 'paid') {
+    res.status(400).json({ error: 'Transaksi belum berstatus LUNAS.' });
+    return;
+  }
+
+  const verifyUrl = `${config.publicBaseUrl}/api/public/etbpkp/${tx.id}`;
+  const pdfBuffer = await generateEtbpkpPdfBuffer(tx, verifyUrl);
+  const safeNopol = tx.nopol.replace(/[^A-Za-z0-9_-]/g, '_');
+
+  res.setHeader('Content-Type', 'application/pdf');
+  res.setHeader('Content-Disposition', `inline; filename="e-TBPKP_${safeNopol}.pdf"`);
+  res.send(pdfBuffer);
 });

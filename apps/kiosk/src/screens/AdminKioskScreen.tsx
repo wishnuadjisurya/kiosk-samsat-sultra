@@ -9,7 +9,7 @@ import { useHardware } from '../hardware/HardwareContext';
 import { KIOSK_CONFIG, kioskApi } from '../services/api';
 
 export function AdminKioskScreen() {
-  const { wipeSessionAndGoHome } = useSession();
+  const { wipeSessionAndGoHome, triggerScreensaverPreview } = useSession();
   const hw = useHardware();
 
   const [pin, setPin] = useState('');
@@ -155,6 +155,19 @@ export function AdminKioskScreen() {
                 }}
               >
                 <Text style={styles.diagBtnText}>Sinkronisasi Data</Text>
+              </ScalePressable>
+            </View>
+            <View style={styles.diagRow}>
+              <ScalePressable
+                style={[styles.diagBtn, { backgroundColor: COLORS.primaryLight, borderColor: '#A7E8B0' }]}
+                onPress={() => {
+                  pushLog('Membuka pratinjau Screensaver Poster...');
+                  triggerScreensaverPreview();
+                }}
+              >
+                <Text style={[styles.diagBtnText, { color: COLORS.primaryDark }]}>
+                  Uji Screensaver Poster Sekarang
+                </Text>
               </ScalePressable>
             </View>
           </View>

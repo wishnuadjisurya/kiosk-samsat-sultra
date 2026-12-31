@@ -18,7 +18,7 @@ app.use(
   })
 );
 app.use(cors({ origin: true, credentials: true }));
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '12mb' }));
 app.use('/assets', express.static(path.join(process.cwd(), 'public')));
 
 app.use('/api/public', publicRouter);

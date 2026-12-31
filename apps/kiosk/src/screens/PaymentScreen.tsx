@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { formatCountdown, formatRupiah } from '@samsat-sultra/shared';
-import { COLORS, RADIUS } from '../theme/tokens';
+import { COLORS, RADIUS, SHADOW } from '../theme/tokens';
 import { HeaderBar } from '../components/HeaderBar';
 import { QrCodeView } from '../components/QrCodeView';
 import { FadeInItem, LiveDot, ScalePressable } from '../components/Motion';
@@ -130,24 +130,31 @@ export function PaymentScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
-  body: { padding: 22, gap: 16 },
-  summary: { alignItems: 'center', gap: 4, paddingVertical: 6 },
-  kicker: { fontSize: 11, fontWeight: '700', letterSpacing: 1, color: COLORS.primary },
+  body: { padding: 18, gap: 15, paddingBottom: 28 },
+  summary: { alignItems: 'center', gap: 5, paddingVertical: 4 },
+  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 0.9, color: COLORS.primary },
   amount: { fontSize: 32, fontWeight: '900', color: COLORS.navy, letterSpacing: -0.5 },
-  meta: { fontSize: 13.5, color: COLORS.slate500, fontWeight: '600' },
+  meta: { fontSize: 13, color: COLORS.slate500, fontWeight: '600' },
   payCard: {
     backgroundColor: COLORS.white,
     borderRadius: RADIUS.xl,
-    padding: 24,
+    padding: 22,
     alignItems: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.slate200,
     gap: 14,
+    ...SHADOW.card,
   },
   vaLabel: { fontSize: 12.5, fontWeight: '700', color: COLORS.slate500 },
-  vaNumber: { fontSize: 26, fontWeight: '900', color: COLORS.navy, letterSpacing: 2 },
-  payGuide: { fontSize: 13.5, color: COLORS.slate500, textAlign: 'center', lineHeight: 20 },
-  billing: { fontSize: 12, color: COLORS.slate400, fontFamily: 'monospace' },
+  vaNumber: { fontSize: 25, fontWeight: '900', color: COLORS.navy, letterSpacing: 2 },
+  payGuide: { fontSize: 13, color: COLORS.slate500, textAlign: 'center', lineHeight: 19 },
+  billing: {
+    fontSize: 12,
+    color: COLORS.slate700,
+    fontFamily: 'monospace',
+    backgroundColor: COLORS.slate100,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: RADIUS.pill,
+  },
   statusText: { textAlign: 'center', fontSize: 13, color: COLORS.slate500, fontWeight: '600' },
   checkBtn: {
     backgroundColor: COLORS.white,

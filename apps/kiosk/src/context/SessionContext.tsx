@@ -31,11 +31,13 @@ interface SessionState {
   contactEmail: string;
   activeTransaction: PaymentTransaction | null;
   lastActivityTs: number;
+  screensaverPreviewNonce: number;
 }
 
 interface SessionContextValue extends SessionState {
   navigate: (route: KioskRoute) => void;
   touchActivity: () => void;
+  triggerScreensaverPreview: () => void;
   setVerifiedIdentity: (params: {
     sessionToken: string;
     method: BiometricMethod;
@@ -64,9 +66,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
   const [contactEmail, setContactEmail] = useState('');
   const [activeTransaction, setActiveTransaction] = useState<PaymentTransaction | null>(null);
   const [lastActivityTs, setLastActivityTs] = useState(Date.now());
+  const [screensaverPreviewNonce, setScreensaverPreviewNonce] = useState(0);
 
   const touchActivity = useCallback(() => {
     setLastActivityTs(Date.now());
+  }, []);
+
+  const triggerScreensaverPreview = useCallback(() => {
+    setScreensaverPreviewNonce((n) => n + 1);
   }, []);
 
   const navigate = useCallback((next: KioskRoute) => {
@@ -132,8 +139,10 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         contactEmail,
         activeTransaction,
         lastActivityTs,
+        screensaverPreviewNonce,
         navigate,
         touchActivity,
+        triggerScreensaverPreview,
         setVerifiedIdentity,
         selectVehicle,
         setContacts,

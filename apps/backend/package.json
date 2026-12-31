@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@samsat-sultra/shared": "*",
+    "@types/nodemailer": "^8.0.2",
     "@vladmandic/face-api": "^1.7.15",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
@@ -17,6 +18,7 @@
     "express": "^4.21.2",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^11.4.1",
     "pdfkit": "^0.16.0",
     "xlsx": "^0.18.5"
   },

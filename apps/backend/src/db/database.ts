@@ -118,6 +118,7 @@ function initSchema(db: DatabaseSync): void {
       subtitle TEXT NOT NULL,
       highlight_badge TEXT NOT NULL,
       accent_color TEXT NOT NULL,
+      image_url TEXT,
       is_active INTEGER NOT NULL DEFAULT 1,
       display_order INTEGER NOT NULL DEFAULT 1
     );
@@ -147,4 +148,11 @@ function initSchema(db: DatabaseSync): void {
       created_at TEXT NOT NULL
     );
   `);
+
+  // Migrasi aman untuk database yang sudah ada (tambah kolom image_url bila belum ada)
+  try {
+    db.exec('ALTER TABLE screensaver_banners ADD COLUMN image_url TEXT;');
+  } catch {
+    // Kolom sudah ada
+  }
 }
